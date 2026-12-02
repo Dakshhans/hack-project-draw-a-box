@@ -1,0 +1,23 @@
+/**
+ * Unified Hack memory map: RAM16K, screen, and keyboard.
+ */
+CHIP Memory {
+    IN in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    Not(in=address[14], out=notAddress14);
+    Not(in=address[13], out=notAddress13);
+
+    And(a=load, b=notAddress14, out=loadRAM);
+    And(a=load, b=address[14], out=screenRegion);
+    And(a=screenRegion, b=notAddress13, out=loadScreen);
+    And(a=address[14], b=address[13], out=keyboardRegion);
+
+    RAM16K(in=in, load=loadRAM, address=address[0..13], out=ramOut);
+    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);
+    Keyboard(out=keyboardOut);
+
+    Mux16(a=ramOut, b=screenOut, sel=address[14], out=ramOrScreen);
+    Mux16(a=ramOrScreen, b=keyboardOut, sel=keyboardRegion, out=out);
+}
